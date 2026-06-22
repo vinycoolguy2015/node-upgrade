@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Node Upgrade Testbed</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Node Upgrade Testbed</h1>
+      <p id="node-version-badge" class="badge">Loading...</p>
+    </header>
+
+    <nav>
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="users">Users</button>
+      <button class="nav-btn" data-view="crypto">Crypto Test</button>
+      <button class="nav-btn" data-view="utils">Utils Test</button>
+      <button class="nav-btn" data-view="legacy">Legacy APIs</button>
+      <button class="nav-btn" data-view="openssl">OpenSSL Test</button>
+    </nav>
+
+    <main id="view-container">
+      <!-- Views are rendered by app.js -->
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

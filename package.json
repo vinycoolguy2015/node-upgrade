@@ -1,0 +1,39 @@
+{
+  "name": "node-upgrade-testbed",
+  "version": "1.0.0",
+  "description": "SPA testbed for Node 20 to 22/24 upgrade validation",
+  "engines": {
+    "node": "=20"
+  },
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "start:strict": "node --throw-deprecation server/index.js",
+    "dev": "nodemon server/index.js",
+    "test": "jest --runInBand",
+    "test:unit": "jest tests/unit --runInBand",
+    "test:integration": "jest tests/integration --runInBand",
+    "test:upgrade": "jest tests/upgrade --runInBand",
+    "test:strict": "node --throw-deprecation node_modules/.bin/jest --runInBand",
+    "test:strict:upgrade": "node --throw-deprecation node_modules/.bin/jest tests/upgrade --runInBand"
+  },
+  "dependencies": {
+    "express": "4.18.2",
+    "cors": "2.8.5",
+    "helmet": "7.1.0",
+    "morgan": "1.10.0",
+    "uuid": "9.0.1",
+    "dotenv": "16.4.5"
+  },
+  "devDependencies": {
+    "jest": "29.7.0",
+    "supertest": "6.3.4",
+    "nodemon": "3.1.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/**/*.test.js"
+    ]
+  }
+}
