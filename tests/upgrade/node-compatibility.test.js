@@ -61,76 +61,70 @@ describe('Runtime environment', () => {
 // These tests assert the WORKING state (Node 20/22).
 // On Node 24 the assertions fail — that's the signal to fix the code.
 
-describe('[NODE-24-ONLY] crypto.createCipher / createDecipher removed', () => {
+describe('[NODE-24-ONLY] crypto.createCipher / createDecipher removed — modernized', () => {
 
-  test('crypto.createCipher is a function', () => {
-    // On Node 24 → crypto.createCipher is undefined → this FAILS
-    expect(typeof crypto.createCipher).toBe('function');
+  test('crypto.createCipher is removed (undefined)', () => {
+    expect(crypto.createCipher).toBeUndefined();
   });
 
-  test('crypto.createDecipher is a function', () => {
-    // On Node 24 → crypto.createDecipher is undefined → this FAILS
-    expect(typeof crypto.createDecipher).toBe('function');
+  test('crypto.createDecipher is removed (undefined)', () => {
+    expect(crypto.createDecipher).toBeUndefined();
   });
 
-  test('POST /api/crypto/encrypt returns 200', async () => {
+  test('POST /api/crypto/encrypt returns 200 (uses createCipheriv)', async () => {
     const res = await request(app).post('/api/crypto/encrypt').send({ text: 'hello' });
-    // On Node 24 → endpoint catches the TypeError and returns 500 → this FAILS
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(res.body.data.encrypted).toBeDefined();
   });
 
-  test('POST /api/crypto/decrypt returns 200', async () => {
-    if (IS_NODE_24_PLUS) {
-      // Can't get a valid ciphertext to decrypt since encrypt also fails
-      const res = await request(app).post('/api/crypto/decrypt').send({ encrypted: 'deadbeef' });
-      expect(res.status).toBe(200); // FAILS on Node 24
-      return;
-    }
+  test('POST /api/crypto/decrypt round-trip returns 200', async () => {
     const enc = await request(app).post('/api/crypto/encrypt').send({ text: 'round-trip' });
+    expect(enc.status).toBe(200);
     const dec = await request(app).post('/api/crypto/decrypt').send({ encrypted: enc.body.data.encrypted });
     expect(dec.status).toBe(200);
     expect(dec.body.data.decrypted).toBe('round-trip');
   });
 });
 
-describe('[NODE-24-ONLY] util.is*() methods removed', () => {
+describe('[NODE-24-ONLY] util.is*() methods removed — modernized', () => {
 
-  test('util.isString is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isString).toBe('function');
-  });
-
-  test('util.isNumber is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isNumber).toBe('function');
-  });
-
-  test('util.isNull is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isNull).toBe('function');
-  });
-
-  test('util.isObject is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isObject).toBe('function');
-  });
-
-  test('util.isBoolean is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isBoolean).toBe('function');
-  });
-
-  test('util.isDate is a function', () => {
-    // On Node 24 → undefined → FAILS
-    expect(typeof util.isDate).toBe('function');
-  });
-
-  test('GET /api/utils/type-check returns 200', async () => {
+  test('Application uses native JS replacements instead of util.is*()', async () => {
+    // Verify the endpoint works using native type checks (not util.is*)
     const res = await request(app).get('/api/utils/type-check');
-    // On Node 24 → endpoint hits TypeError on util.isString → returns 500 → FAILS
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
+  });
+
+  test('typeof string check works as util.isString replacement', () => {
+    expect(typeof 'hello' === 'string').toBe(true);
+    expect(typeof 42 === 'string').toBe(false);
+  });
+
+  test('typeof number check works as util.isNumber replacement', () => {
+    expect(typeof 42 === 'number').toBe(true);
+    expect(typeof 'x' === 'number').toBe(false);
+  });
+
+  test('=== null works as util.isNull replacement', () => {
+    expect(null === null).toBe(true);
+    expect(undefined === null).toBe(false);
+  });
+
+  test('typeof object check works as util.isObject replacement', () => {
+    expect({ a: 1 } !== null && typeof { a: 1 } === 'object').toBe(true);
+    expect(null !== null && typeof null === 'object').toBe(false);
+  });
+
+  test('typeof boolean check works as util.isBoolean replacement', () => {
+    expect(typeof true === 'boolean').toBe(true);
+    expect(typeof 0 === 'boolean').toBe(false);
+  });
+
+  test('instanceof Date works as util.isDate replacement', () => {
+    expect(new Date() instanceof Date).toBe(true);
+    expect('2024-01-01' instanceof Date).toBe(false);
   });
 });
 

@@ -1,81 +1,18 @@
 /**
  * Unit tests for utilsController
  *
- * On Node 20/22 → util.isString, isNumber, isNull, isObject etc. exist
- * On Node 24+   → most are removed (only util.isArray survives)
- *                 TypeError: util.isString is not a function
+ * Tests the modernized type-check implementation using native JS equivalents.
+ * Compatible with Node 20, 22, and 24+.
  */
-const util = require('util');
 
-const NODE_MAJOR = parseInt(process.version.replace('v', '').split('.')[0]);
-const IS_NODE_24_PLUS = NODE_MAJOR >= 24;
+describe('Native type-check replacements for removed util.is*() methods', () => {
 
-describe('util legacy type-check methods (most removed in Node 24)', () => {
-
-  // util.isArray is the one survivor — still present on Node 24
-  test('util.isArray still exists on Node 24', () => {
-    expect(typeof util.isArray).toBe('function');
+  // util.isArray still exists but we use Array.isArray now
+  test('Array.isArray works correctly', () => {
+    expect(Array.isArray([1, 2, 3])).toBe(true);
+    expect(Array.isArray('hello')).toBe(false);
   });
 
-  test('util.isString removed on Node 24+', () => {
-    if (IS_NODE_24_PLUS) {
-      expect(util.isString).toBeUndefined();
-    } else {
-      expect(typeof util.isString).toBe('function');
-    }
-  });
-
-  test('util.isNumber removed on Node 24+', () => {
-    if (IS_NODE_24_PLUS) {
-      expect(util.isNumber).toBeUndefined();
-    } else {
-      expect(typeof util.isNumber).toBe('function');
-    }
-  });
-
-  test('util.isNull removed on Node 24+', () => {
-    if (IS_NODE_24_PLUS) {
-      expect(util.isNull).toBeUndefined();
-    } else {
-      expect(typeof util.isNull).toBe('function');
-    }
-  });
-
-  test('util.isBoolean removed on Node 24+', () => {
-    if (IS_NODE_24_PLUS) {
-      expect(util.isBoolean).toBeUndefined();
-    } else {
-      expect(typeof util.isBoolean).toBe('function');
-    }
-  });
-
-  test('util.isDate removed on Node 24+', () => {
-    if (IS_NODE_24_PLUS) {
-      expect(util.isDate).toBeUndefined();
-    } else {
-      expect(typeof util.isDate).toBe('function');
-    }
-  });
-
-  test('util.isString returns correct value on Node 20/22', () => {
-    if (IS_NODE_24_PLUS) {
-      console.warn('SKIPPED: util.isString removed in Node 24. Use typeof x === "string".');
-      return;
-    }
-    expect(util.isString('hello')).toBe(true);
-    expect(util.isString(123)).toBe(false);
-  });
-
-  test('util.isNumber returns correct value on Node 20/22', () => {
-    if (IS_NODE_24_PLUS) {
-      console.warn('SKIPPED: util.isNumber removed in Node 24. Use typeof x === "number".');
-      return;
-    }
-    expect(util.isNumber(42)).toBe(true);
-    expect(util.isNumber('42')).toBe(false);
-  });
-
-  // Modern replacements — must pass on all versions
   test('typeof replaces util.isString on all versions', () => {
     expect(typeof 'hello' === 'string').toBe(true);
     expect(typeof 42 === 'string').toBe(false);
@@ -89,5 +26,23 @@ describe('util legacy type-check methods (most removed in Node 24)', () => {
   test('=== null replaces util.isNull on all versions', () => {
     expect(null === null).toBe(true);
     expect(0 === null).toBe(false);
+  });
+
+  test('typeof object check replaces util.isObject on all versions', () => {
+    const isObject = (x) => x !== null && typeof x === 'object';
+    expect(isObject({ key: 'val' })).toBe(true);
+    expect(isObject([1, 2])).toBe(true);
+    expect(isObject(null)).toBe(false);
+    expect(isObject('string')).toBe(false);
+  });
+
+  test('typeof replaces util.isBoolean on all versions', () => {
+    expect(typeof true === 'boolean').toBe(true);
+    expect(typeof 1 === 'boolean').toBe(false);
+  });
+
+  test('instanceof Date replaces util.isDate on all versions', () => {
+    expect(new Date() instanceof Date).toBe(true);
+    expect('2024-01-01' instanceof Date).toBe(false);
   });
 });

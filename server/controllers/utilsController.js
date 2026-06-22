@@ -1,24 +1,13 @@
 /**
  * utilsController.js
  *
- * INTENTIONAL NODE 24 BREAK:
- * -------------------------------------------------------
- * Most util.is*() methods were deprecated since Node v4.
- * On Node 24 almost all of them are REMOVED:
+ * Type-checking utility endpoint using native JavaScript equivalents.
+ * Compatible with Node 20, 22, and 24+.
  *
- *   util.isBoolean, isBuffer, isDate, isError, isFunction,
- *   isNull, isNullOrUndefined, isNumber, isObject, isPrimitive,
- *   isRegExp, isString, isSymbol, isUndefined
- *
- * NOTE: util.isArray still exists on Node 24 (not yet removed).
- *
- * On Node 20/22 → all exist and work (with deprecation warnings)
- * On Node 24+   → TypeError: util.isString is not a function (etc.)
- *
- * Fix: replace with native JS equivalents — see UPGRADE.md
- * -------------------------------------------------------
+ * The deprecated util.is*() methods (util.isString, isNumber, isNull,
+ * isObject, isBoolean, isDate) were removed in Node 24.
+ * Replaced with native JS equivalents.
  */
-const util = require('util');
 
 const typeCheck = (req, res) => {
   try {
@@ -32,17 +21,15 @@ const typeCheck = (req, res) => {
       { value: new Date(),     label: 'date' },
     ];
 
-    // ⚠️  BREAKS ON NODE 24 — util.isString, isNumber, isNull,
-    //     isObject, isBoolean, isDate all removed in Node 24
     const results = samples.map(({ value, label }) => ({
       label,
-      isArray:   util.isArray(value),    // still exists on Node 24
-      isString:  util.isString(value),   // REMOVED on Node 24
-      isNumber:  util.isNumber(value),   // REMOVED on Node 24
-      isNull:    util.isNull(value),     // REMOVED on Node 24
-      isObject:  util.isObject(value),   // REMOVED on Node 24
-      isBoolean: util.isBoolean(value),  // REMOVED on Node 24
-      isDate:    util.isDate(value),     // REMOVED on Node 24
+      isArray:   Array.isArray(value),
+      isString:  typeof value === 'string',
+      isNumber:  typeof value === 'number',
+      isNull:    value === null,
+      isObject:  value !== null && typeof value === 'object',
+      isBoolean: typeof value === 'boolean',
+      isDate:    value instanceof Date,
     }));
 
     res.json({
@@ -54,7 +41,6 @@ const typeCheck = (req, res) => {
     res.status(500).json({
       success: false,
       error: err.message,
-      note: 'util.isString/isNumber/isNull/isObject/isBoolean/isDate removed in Node 24. Replace with typeof/=== checks.',
     });
   }
 };

@@ -1,12 +1,12 @@
 # Node Upgrade Testbed
 
-A mid-sized SPA + Express API application designed to demonstrate and validate a **Node 20 → 22/24** upgrade.
+A mid-sized SPA + Express API application upgraded to **Node 24**.
 
 ## Stack
 
-- **Backend:** Node.js 20, Express 4, Helmet, CORS, Morgan
+- **Backend:** Node.js 24, Express 5, Helmet, CORS, Morgan
 - **Frontend:** Vanilla JS SPA (no build step)
-- **Tests:** Jest 29, Supertest
+- **Tests:** Jest 30, Supertest
 
 ## Quick Start
 
@@ -32,16 +32,6 @@ npm run test:integration
 npm run test:upgrade
 ```
 
-## What Breaks on Node 22+
-
-This app intentionally uses two APIs that were **removed in Node 22**:
-
-| API | File | Error on Node 22+ |
-|-----|------|-------------------|
-| `crypto.createCipher()` | `server/controllers/cryptoController.js` | `TypeError: crypto.createCipher is not a function` |
-| `crypto.createDecipher()` | `server/controllers/cryptoController.js` | `TypeError: crypto.createDecipher is not a function` |
-| `util.isArray()` etc. | `server/controllers/utilsController.js` | `TypeError: util.isArray is not a function` |
-
 ## Project Structure
 
 ```
@@ -51,8 +41,10 @@ This app intentionally uses two APIs that were **removed in Node 22**:
 │   ├── routes/api.js         # API router
 │   ├── controllers/
 │   │   ├── usersController.js     # Stable CRUD
-│   │   ├── cryptoController.js    # ⚠️  Breaks on Node 22+
-│   │   └── utilsController.js     # ⚠️  Breaks on Node 22+
+│   │   ├── cryptoController.js    # Uses createCipheriv/createDecipheriv
+│   │   ├── utilsController.js     # Uses native JS type checks
+│   │   ├── legacyController.js    # Uses userland punycode, WHATWG URL, Buffer.from
+│   │   └── opensslController.js   # OpenSSL version info
 │   └── middleware/
 │       └── errorHandler.js
 ├── public/
@@ -63,10 +55,10 @@ This app intentionally uses two APIs that were **removed in Node 22**:
 │   ├── unit/
 │   ├── integration/
 │   └── upgrade/              # ← Main upgrade validation suite
-├── UPGRADE.md                # Step-by-step upgrade guide with fixes
+├── UPGRADE.md                # Upgrade guide with completed fixes
 └── package.json
 ```
 
 ## Upgrade Guide
 
-See [UPGRADE.md](./UPGRADE.md) for the exact fixes needed to make this app run on Node 22/24.
+See [UPGRADE.md](./UPGRADE.md) for details on the Node 20 → 24 migration that was performed.

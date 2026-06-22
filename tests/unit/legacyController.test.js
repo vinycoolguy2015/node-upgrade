@@ -1,29 +1,24 @@
 /**
- * Unit tests for legacy APIs — documents what's deprecated vs actually removed.
+ * Unit tests for legacy APIs — modernized implementations.
  *
- * Verified on Node 24.17.0 / OpenSSL 3.5.7:
- *   - require('punycode') → still works (deprecation warning only)
- *   - url.parse()         → still works (deprecation warning only)
- *   - new Buffer()        → still works (deprecation warning only)
+ * Tests the userland punycode package, WHATWG URL API, and Buffer.from()
+ * which replace the deprecated built-in punycode, url.parse(), and new Buffer().
  *
- * These are "soft" deprecated. Use --throw-deprecation to surface them as errors.
- * Run: npm run test:strict  to treat all deprecation warnings as hard failures.
+ * Compatible with Node 20, 22, and 24+.
  */
-const url = require('url');
 
-describe('Built-in punycode module — deprecated (DEP0040)', () => {
-  test('require("punycode") still works on all current Node versions', () => {
-    // Still present on Node 24, just emits deprecation warning
-    expect(() => require('punycode')).not.toThrow();
+describe('Userland punycode package (replaces built-in DEP0040)', () => {
+  test('require("punycode/") loads the userland package', () => {
+    expect(() => require('punycode/')).not.toThrow();
   });
 
   test('punycode.toASCII encodes international domain', () => {
-    const punycode = require('punycode'); // eslint-disable-line node/no-deprecated-api
+    const punycode = require('punycode/');
     expect(punycode.toASCII('münchen.de')).toBe('xn--mnchen-3ya.de');
   });
 
   test('punycode.toUnicode decodes punycode domain', () => {
-    const punycode = require('punycode'); // eslint-disable-line node/no-deprecated-api
+    const punycode = require('punycode/');
     expect(punycode.toUnicode('xn--mnchen-3ya.de')).toBe('münchen.de');
   });
 
@@ -34,32 +29,28 @@ describe('Built-in punycode module — deprecated (DEP0040)', () => {
   });
 });
 
-describe('url.parse() — deprecated DEP0169', () => {
+describe('WHATWG URL API (replaces deprecated url.parse DEP0169)', () => {
   const TEST_URL = 'https://user:pass@example.com:8080/path?foo=bar#hash';
 
-  test('url.parse still works on all current Node versions', () => {
-    // Still present on Node 24
-    expect(typeof url.parse).toBe('function');
-    const parsed = url.parse(TEST_URL, true); // eslint-disable-line node/no-deprecated-api
-    expect(parsed.hostname).toBe('example.com');
-  });
-
-  test('new URL() is the modern replacement — works on all versions', () => {
+  test('new URL() parses URLs correctly', () => {
     const parsed = new URL(TEST_URL);
     expect(parsed.protocol).toBe('https:');
     expect(parsed.hostname).toBe('example.com');
     expect(parsed.port).toBe('8080');
     expect(parsed.searchParams.get('foo')).toBe('bar');
   });
+
+  test('new URL() provides all expected properties', () => {
+    const parsed = new URL(TEST_URL);
+    expect(parsed.hash).toBe('#hash');
+    expect(parsed.pathname).toBe('/path');
+    expect(parsed.username).toBe('user');
+    expect(parsed.password).toBe('pass');
+  });
 });
 
-describe('new Buffer() constructor — deprecated DEP0005', () => {
-  test('new Buffer() still works on all current Node versions', () => {
-    // Still present on Node 24, just emits deprecation warning
-    expect(() => new Buffer('test')).not.toThrow(); // eslint-disable-line no-buffer-constructor
-  });
-
-  test('Buffer.from() is the modern replacement — works on all versions', () => {
+describe('Buffer.from() (replaces deprecated new Buffer() DEP0005)', () => {
+  test('Buffer.from() creates buffer from string', () => {
     const buf = Buffer.from('Hello Node upgrade!', 'utf8');
     expect(buf.toString('utf8')).toBe('Hello Node upgrade!');
   });
@@ -68,5 +59,10 @@ describe('new Buffer() constructor — deprecated DEP0005', () => {
     const buf = Buffer.alloc(10);
     expect(buf.length).toBe(10);
     expect(buf.every(b => b === 0)).toBe(true);
+  });
+
+  test('Buffer.from() produces correct hex encoding', () => {
+    const buf = Buffer.from('Hello', 'utf8');
+    expect(buf.toString('hex')).toBe('48656c6c6f');
   });
 });

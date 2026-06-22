@@ -1,10 +1,10 @@
-# Node 20 → 22/24 Upgrade Guide
+# Node 20 → 24 Upgrade Guide
 
-This document describes every breaking change in this app and the exact fix for each.
+This document describes the breaking changes encountered during the Node 20 → 24 migration and the fixes applied.
 
 ---
 
-## Breaking Changes
+## Completed Fixes
 
 ### 1. `crypto.createCipher` / `crypto.createDecipher` removed
 
