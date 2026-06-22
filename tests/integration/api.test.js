@@ -1,16 +1,10 @@
 /**
  * Integration tests — tests the full HTTP stack via supertest.
  *
- * Tests are split into:
- *  - "stable" tests  → should pass on both Node 20 and Node 22/24
- *  - "legacy" tests  → pass on Node 20, expected to fail on Node 22+
- *                      (these are the pre-upgrade breakage indicators)
+ * All endpoints should pass on Node 24+.
  */
 const request = require('supertest');
 const app = require('../../server/app');
-
-const NODE_MAJOR = parseInt(process.version.replace('v', '').split('.')[0]);
-const IS_NODE_24_PLUS = NODE_MAJOR >= 24;
 
 // ── Health / Version (stable) ────────────────────────────────────────────────
 
@@ -99,17 +93,10 @@ describe('SPA fallback — stable', () => {
   });
 });
 
-// ── Crypto endpoints (legacy — BREAKS on Node 22+) ──────────────────────────
+// ── Crypto endpoints ─────────────────────────────────────────────────────────
 
-describe('POST /api/crypto/encrypt — LEGACY: breaks on Node 24+', () => {
-  test('encrypts text successfully on Node 20/22', async () => {
-    if (IS_NODE_24_PLUS) {
-      console.warn(`⚠️  Node ${process.version}: crypto.createCipher removed.`);
-      const res = await request(app).post('/api/crypto/encrypt').send({ text: 'hello' });
-      expect(res.status).toBe(500);
-      expect(res.body.success).toBe(false);
-      return;
-    }
+describe('POST /api/crypto/encrypt', () => {
+  test('encrypts text successfully', async () => {
     const res = await request(app).post('/api/crypto/encrypt').send({ text: 'hello world' });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -122,12 +109,8 @@ describe('POST /api/crypto/encrypt — LEGACY: breaks on Node 24+', () => {
   });
 });
 
-describe('POST /api/crypto/decrypt — LEGACY: breaks on Node 24+', () => {
-  test('decrypt round-trip works on Node 20/22', async () => {
-    if (IS_NODE_24_PLUS) {
-      console.warn(`⚠️  Node ${process.version}: crypto.createDecipher removed.`);
-      return;
-    }
+describe('POST /api/crypto/decrypt', () => {
+  test('decrypt round-trip works', async () => {
     const enc = await request(app).post('/api/crypto/encrypt').send({ text: 'round trip test' });
     expect(enc.status).toBe(200);
     const dec = await request(app).post('/api/crypto/decrypt').send({ encrypted: enc.body.data.encrypted });
@@ -136,15 +119,8 @@ describe('POST /api/crypto/decrypt — LEGACY: breaks on Node 24+', () => {
   });
 });
 
-describe('GET /api/utils/type-check — LEGACY: breaks on Node 24+', () => {
-  test('returns type-check results on Node 20/22', async () => {
-    if (IS_NODE_24_PLUS) {
-      console.warn(`⚠️  Node ${process.version}: util.isString etc removed.`);
-      const res = await request(app).get('/api/utils/type-check');
-      expect(res.status).toBe(500);
-      expect(res.body.success).toBe(false);
-      return;
-    }
+describe('GET /api/utils/type-check', () => {
+  test('returns type-check results', async () => {
     const res = await request(app).get('/api/utils/type-check');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
